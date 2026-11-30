@@ -37,8 +37,10 @@ const SENSOR = 36;
 const ARRASTO = { az: 25, elMin: 20, elMax: 70 }; // limites do arrasto (graus)
 // zoom: 1 é a vista do corte; até ZOOM_MIN da distância (perto de um apartamento). Aproximado, o giro solta mais.
 const ZOOM_MIN = 0.28;
-const AZ_PERTO = 70;
-const EL_PERTO = 82;
+const ZOOM_MAX = 1.3;
+// giro livre (360°) e inclinação de quase a pino até bem de lado
+const EL_MIN = 12;
+const EL_MAX = 86;
 const lerp = (a, b, u) => a + (b - a) * u;
 const lerp3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
 const smooth = (a, b, v) => {
@@ -291,9 +293,8 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
   let poseCorte = null;
   const orbita = { az: 0, el: 0, azAlvo: 0, elAlvo: 0, solto: true, t0: 0, flutua: 0, zoom: 1, zoomAlvo: 1, foco: [0, 0, 0], focoAlvo: [0, 0, 0] };
   // perto (zoom baixo) o giro e a inclinação soltam mais
-  const perto = () => Math.min(1, Math.max(0, (1 - orbita.zoomAlvo) / (1 - ZOOM_MIN)));
-  const azMax = () => lerp(ARRASTO.az, AZ_PERTO, perto());
-  const elMax = () => lerp(ARRASTO.elMax, EL_PERTO, perto());
+  const elMax = () => EL_MAX;
+  const inercia = { az: 0, el: 0 };
 
   function passo(agora) {
     laco = requestAnimationFrame(passo);
@@ -304,10 +305,18 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
     const t = (agora - orbita.t0) / 1000;
     const dz = orbita.flutua * Math.sin(t * 0.55) * 0.011;
     const de = orbita.flutua * Math.sin(t * 0.41 + 1.1) * 0.007;
+    const pc0 = polar(poseCorte.loc, poseCorte.alvo);
     orbita.zoom += (orbita.zoomAlvo - orbita.zoom) * 0.14;
     for (let i = 0; i < 3; i++) orbita.foco[i] += (orbita.focoAlvo[i] - orbita.foco[i]) * 0.14;
     const pc = polar(poseCorte.loc, poseCorte.alvo);
-    const el = Math.min(rad(elMax()), Math.max(rad(ARRASTO.elMin), pc.el + orbita.el + de));
+    // inércia: depois de soltar, o giro continua e desacelera
+    if (!arrasto && (Math.abs(inercia.az) > 1e-4 || Math.abs(inercia.el) > 1e-4)) {
+      orbita.azAlvo += inercia.az;
+      orbita.elAlvo = Math.max(rad(EL_MIN) - pc0.el, Math.min(rad(EL_MAX) - pc0.el, orbita.elAlvo + inercia.el));
+      inercia.az *= 0.92;
+      inercia.el *= 0.9;
+    }
+    const el = Math.min(rad(EL_MAX), Math.max(rad(EL_MIN), pc.el + orbita.el + de));
     const alvo = [0, 1, 2].map((i) => poseCorte.alvo[i] + orbita.foco[i]);
     pose = { ...poseCorte, alvo, loc: deOrbita(alvo, pc.az + orbita.az + dz, el, pc.dist * orbita.zoom) };
     desenha();
@@ -360,7 +369,7 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
   function zoomEm(fator, cx, cy) {
     if (!poseCorte) return;
     const antes = orbita.zoomAlvo;
-    const novo = Math.min(1, Math.max(ZOOM_MIN, antes * fator));
+    const novo = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, antes * fator));
     if (novo === antes) return;
     const p = cx == null ? null : noChao(cx, cy);
     const k = novo / antes;
@@ -371,10 +380,10 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
         orbita.focoAlvo[i] = p.getComponent(i) + (alvo - p.getComponent(i)) * k - poseCorte.alvo[i];
       }
     }
-    if (novo >= 0.999) orbita.focoAlvo = [0, 0, 0];
     orbita.zoomAlvo = novo;
     limitaFoco();
     marcaPerto(novo < 0.999);
+    marcaMexida();
   }
   /** desloca o alvo pelo chão, em pixels de tela */
   function desloca(dx, dy) {
@@ -391,10 +400,19 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
   function voltaInteira() {
     orbita.zoomAlvo = 1;
     orbita.focoAlvo = [0, 0, 0];
-    gsap.to(orbita, { azAlvo: 0, elAlvo: 0, duration: 1.2, ease: 'power2.inOut' });
+    inercia.az = inercia.el = 0;
+    // volta pelo lado curto do giro
+    const volta = Math.round(orbita.azAlvo / (2 * Math.PI)) * 2 * Math.PI;
+    gsap.to(orbita, { azAlvo: volta, elAlvo: 0, duration: 1.2, ease: 'power2.inOut', onComplete: () => { orbita.az -= volta; orbita.azAlvo -= volta; } });
+    controles?.classList.remove('mexida');
     marcaPerto(false);
   }
   /** aproximado: os botões mostram 'Ver inteira' e, no computador, o card sai da frente */
+  /** 'Ver inteira' aparece quando a maquete saiu da vista do corte (zoom, giro, inclinação ou deslocamento) */
+  function marcaMexida() {
+    const mexida = Math.abs(orbita.zoomAlvo - 1) > 0.01 || Math.abs(orbita.azAlvo) > 0.03 || Math.abs(orbita.elAlvo) > 0.03 || orbita.focoAlvo.some((v) => Math.abs(v) > 0.05);
+    controles?.classList.toggle('mexida', mexida);
+  }
   function marcaPerto(sim) {
     controles?.classList.toggle('perto', sim);
     controles?.closest('.planta')?.classList.toggle('planta--perto', sim);
@@ -420,7 +438,9 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
       }
       if (noPonto) return;
       const pan = e.button === 2 || e.shiftKey;
+      inercia.az = inercia.el = 0;
       arrasto = { x: e.clientX, y: e.clientY, az: orbita.azAlvo, el: orbita.elAlvo, pan };
+      orbita.flutua = 0;
       el.classList.add('arrastando');
     });
     el.addEventListener('contextmenu', (e) => { if (poseCorte) e.preventDefault(); });
@@ -432,29 +452,40 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
         const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
         zoomEm(pinca.d / d, m[0], m[1]);
         desloca(m[0] - pinca.m[0], m[1] - pinca.m[1]);
+        marcaMexida();
         pinca = { d, m };
         return;
       }
       if (!arrasto) return;
       if (arrasto.pan) {
         desloca(e.clientX - arrasto.x, e.clientY - arrasto.y);
+        marcaMexida();
         arrasto.x = e.clientX;
         arrasto.y = e.clientY;
         return;
       }
       const pc = polar(poseCorte.loc, poseCorte.alvo);
-      const lim = rad(azMax());
-      orbita.azAlvo = Math.max(-lim, Math.min(lim, arrasto.az - rad((e.clientX - arrasto.x) * 0.28)));
-      orbita.elAlvo = Math.max(rad(ARRASTO.elMin) - pc.el, Math.min(rad(elMax()) - pc.el, arrasto.el + rad((e.clientY - arrasto.y) * 0.2)));
+      const az = arrasto.az - rad((e.clientX - arrasto.x) * 0.35);
+      const el = Math.max(rad(EL_MIN) - pc.el, Math.min(rad(EL_MAX) - pc.el, arrasto.el + rad((e.clientY - arrasto.y) * 0.25)));
+      // velocidade do último trecho, para a inércia
+      const agora = performance.now(), dt = Math.max(8, agora - (arrasto.t ?? agora - 16));
+      inercia.az = ((az - orbita.azAlvo) / dt) * 16;
+      inercia.el = ((el - orbita.elAlvo) / dt) * 16;
+      arrasto.t = agora;
+      orbita.azAlvo = az;
+      orbita.elAlvo = el;
+      marcaMexida();
     });
     const fim = (e) => {
       toques.delete(e.pointerId);
       if (toques.size < 2) pinca = null;
       if (!arrasto || toques.size) return;
+      const t = arrasto.t;
       arrasto = null;
       el.classList.remove('arrastando');
-      // na vista inteira o giro volta ao lugar; aproximado, fica onde a pessoa deixou
-      if (orbita.zoomAlvo >= 0.999) gsap.to(orbita, { azAlvo: 0, elAlvo: 0, duration: 1.6, ease: 'power2.inOut', delay: 0.5 });
+      // fica onde a pessoa deixou; se parou o dedo antes de soltar, sem inércia
+      if (performance.now() - (t ?? 0) > 80) inercia.az = inercia.el = 0;
+      marcaMexida();
     };
     el.addEventListener('pointerup', fim);
     el.addEventListener('pointercancel', fim);
@@ -473,7 +504,7 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
     // os botões: + / − aproximam no centro da maquete, ⟲ volta à vista inteira
     controles = document.createElement('div');
     controles.className = 'zoom3d';
-    controles.innerHTML = `<button type="button" data-z="mais" aria-label="Aproximar a maquete">+</button><button type="button" data-z="menos" aria-label="Afastar a maquete">−</button><button type="button" data-z="volta" class="zoom3d__volta" aria-label="Ver a maquete inteira">Ver inteira</button><p class="zoom3d__dica"><span class="so-mouse">Role para aproximar · arraste para girar · botão direito move</span><span class="so-toque">Pince para aproximar · um dedo gira · dois movem</span></p>`;
+    controles.innerHTML = `<button type="button" data-z="mais" aria-label="Aproximar a maquete">+</button><button type="button" data-z="menos" aria-label="Afastar a maquete">−</button><button type="button" data-z="esq" aria-label="Girar a maquete para a esquerda">⟲</button><button type="button" data-z="dir" aria-label="Girar a maquete para a direita">⟳</button><button type="button" data-z="volta" class="zoom3d__volta" aria-label="Ver a maquete inteira">Ver inteira</button><p class="zoom3d__dica"><span class="so-mouse">Role para aproximar · arraste para girar · botão direito move</span><span class="so-toque">Pince para aproximar · um dedo gira · dois movem</span></p>`;
     controles.addEventListener('click', (e) => {
       const b = e.target.closest('[data-z]');
       if (!b || !poseCorte) return;
@@ -484,9 +515,27 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
       };
       if (b.dataset.z === 'mais') zoomEm(0.6, ...centro());
       else if (b.dataset.z === 'menos') zoomEm(1 / 0.6, ...centro());
+      else if (b.dataset.z === 'esq' || b.dataset.z === 'dir') {
+        inercia.az = inercia.el = 0;
+        orbita.flutua = 0;
+        gsap.to(orbita, { azAlvo: orbita.azAlvo + rad(b.dataset.z === 'esq' ? -45 : 45), duration: 0.7, ease: 'power2.inOut', onUpdate: marcaMexida });
+      }
       else voltaInteira();
     });
     el.append(controles);
+    addEventListener('keydown', (e) => {
+      if (!poseCorte || !podeArrastar(e) || e.target.closest?.('input, textarea')) return;
+      const k = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
+      if (k) {
+        e.preventDefault();
+        orbita.flutua = 0;
+        const pc = polar(poseCorte.loc, poseCorte.alvo);
+        orbita.azAlvo += rad(k[0]);
+        orbita.elAlvo = Math.max(rad(EL_MIN) - pc.el, Math.min(rad(EL_MAX) - pc.el, orbita.elAlvo + rad(k[1])));
+        marcaMexida();
+      } else if (e.key === '+' || e.key === '=') zoomEm(0.75);
+      else if (e.key === '-') zoomEm(1 / 0.75);
+    });
   }
 
   // ---------- API ----------
