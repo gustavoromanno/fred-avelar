@@ -1,0 +1,18 @@
+{
+ "fotos": {
+  "pavimento": {
+   "living": "foto",
+   "q1": "foto",
+   "q2a": "foto",
+   "q2b": "foto",
+   "q3": "foto",
+   "quarto": "foto"
+  }
+ },
+ "lazer": {
+  "academia": true,
+  "gourmet": true,
+  "piscina": true,
+  "salao": true
+ }
+}

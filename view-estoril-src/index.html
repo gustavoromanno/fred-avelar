@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>View Estoril · Estoril, Belo Horizonte · Fred Avelar Imóveis</title>
+    <meta name="description" content="View Estoril, da EMCCAMP: três torres no Estoril, em Belo Horizonte, ao lado do View Open Mall. Apartamentos de 1 a 3 quartos, de 42,85 m² a 59,12 m², e lazer completo." />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="fetch" href="/img/hero/andares.json" crossorigin />
+  </head>
+  <body>
+    <div class="abertura" aria-hidden="true">
+      <p class="abertura__marca"><span class="logo-view" role="img" aria-label="View Estoril"></span></p>
+      <span class="abertura__linha"><i></i></span>
+    </div>
+
+    <header class="nav">
+      <a class="nav__pilula nav__pilula--marca vidro" href="#explorador" aria-label="View Estoril, início">
+        <span class="logo-view"></span>
+        <span class="nav__local">Estoril · Belo Horizonte</span>
+      </a>
+      <div class="nav__pilula nav__pilula--links vidro">
+        <nav class="nav__links" aria-label="Seções">
+          <a href="#sobre">Empreendimento</a>
+          <a href="#apartamento">Plantas</a>
+          <a href="#lazer">Lazer</a>
+        </nav>
+        <a class="botao botao--creme nav__cta" href="#contato">Falar com o Fred</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1 · Explorador: fachada → planta → galeria, no mesmo palco -->
+      <section class="explorador" id="explorador" data-estado="fachada" aria-label="Explorador do prédio">
+        <div class="palco">
+          <div class="fachada">
+            <div class="fachada__cena">
+              <img class="fachada__base" alt="Bloco 1 do View Estoril, com 24 pavimentos, visto da avenida, com os Blocos 2 e 3 ao fundo" draggable="false" />
+              <div class="fachada__andares"></div>
+            </div>
+            <!-- o zoom do clique no andar é pintado aqui, com a placa da torre em alta (zoom.js) -->
+            <canvas class="fachada__zoom" aria-hidden="true"></canvas>
+            <div class="fachada__veu" aria-hidden="true"></div>
+            <svg class="fio" aria-hidden="true"><path class="fio__linha" /><circle class="fio__ponto" r="3" /></svg>
+            <div class="card-andar" aria-live="polite">
+              <div class="card-andar__topo">
+                <span class="rotulo">Andar</span>
+                <span class="selo"><i></i><b></b></span>
+              </div>
+              <p class="card-andar__num"></p>
+              <p class="card-andar__tipo"></p>
+              <p class="card-andar__preco"></p>
+              <button class="card-andar__ver" type="button">Ver planta <span aria-hidden="true">→</span></button>
+              <p class="card-andar__dica">Clique para ver a planta</p>
+            </div>
+            <div class="fachada__texto">
+              <p class="rotulo">Lançamento · Rua Vereador Tancredo Guimarães, 711</p>
+              <h1>24 andares, <em>oito apartamentos</em> em cada.</h1>
+            </div>
+            <p class="fachada__dica"><i></i><span class="so-mouse">Passe o mouse num andar</span><span class="so-toque">Clique em um andar</span></p>
+            <p class="fachada__pe">Bloco 1 · EMCCAMP <span aria-hidden="true">·</span> Role para conhecer <span aria-hidden="true">↓</span></p>
+            <div class="fachada__numeros" aria-hidden="true"></div>
+            <ol class="fachada__lista" aria-label="Andares"></ol>
+          </div>
+
+          <video class="clipe" muted playsinline preload="none" aria-hidden="true"></video>
+
+          <div class="planta" aria-hidden="true">
+            <canvas class="planta__maquete" aria-hidden="true"></canvas>
+            <div class="planta__vista">
+              <div class="planta__zoom">
+                <div class="planta__cena">
+                  <img class="planta__corte" alt="" draggable="false" />
+                  <div class="planta__pontos"></div>
+                </div>
+              </div>
+            </div>
+            <aside class="planta__card" data-lenis-prevent>
+              <p class="rotulo planta__andar"></p>
+              <h2 class="planta__nome" tabindex="-1"></h2>
+              <dl class="planta__numeros"></dl>
+              <p class="planta__preco"></p>
+              <p class="planta__texto"></p>
+              <ul class="planta__comodos"></ul>
+              <div class="planta__acoes">
+                <button class="botao botao--creme" type="button" data-acao="fotos">Ver fotos</button>
+                <button class="botao botao--fio" type="button" data-acao="fachada">Voltar à fachada</button>
+              </div>
+            </aside>
+          </div>
+
+          <div class="galeria" aria-hidden="true">
+            <div class="galeria__fotos">
+              <img class="galeria__foto" alt="" draggable="false" />
+              <img class="galeria__foto" alt="" draggable="false" />
+            </div>
+            <div class="galeria__veu" aria-hidden="true"></div>
+            <div class="galeria__legenda">
+              <p class="rotulo galeria__onde"></p>
+              <h2 class="galeria__nome"></h2>
+              <button class="botao botao--escuro galeria__voltar" type="button"><span aria-hidden="true">←</span> Voltar à planta</button>
+            </div>
+            <div class="galeria__abas" role="tablist" aria-label="Cômodos"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 · O empreendimento: a frase -->
+      <section class="sobre" id="sobre">
+        <p class="selo-secao" data-revela="y:20,dur:0.6">O empreendimento</p>
+        <h2 data-revela="y:40,dur:0.8,atraso:0.1">
+          Três torres no Estoril, <em>ao lado do View Open Mall,</em> com acesso pelas avenidas Barão Homem de Melo e <em>Raja Gabáglia.</em>
+        </h2>
+      </section>
+
+      <!-- 3 · A localização em destaque -->
+      <section class="destaque" id="predio">
+        <figure class="destaque__quadro" data-revela="y:60,dur:0.9">
+          <img src="/img/predio/fachada-1920.webp" srcset="/img/predio/fachada-960.webp 960w, /img/predio/fachada-1920.webp 1920w" sizes="(max-width: 1240px) 100vw, 1160px" alt="Vista aérea do Estoril com as três torres do View Estoril, o View Open Mall, a Av. Barão Homem de Melo e, ao fundo, o Belvedere e o Buritis" width="1920" height="1080" loading="lazy" />
+          <figcaption class="destaque__pe">
+            <div class="vidro destaque__nota">
+              <p class="selo-secao">A localização</p>
+              <p>Região consolidada, com supermercados, escolas, restaurantes, academias e serviços. Loja Elétrica a 3 min, Supermercado BH a 7 min, Drogaria Araújo a 8 min, Shopping Paragem a 15 min e UNI-BH Buritis a 20 min.</p>
+            </div>
+            <a class="botao botao--vidro" href="#explorador">Explorar o Bloco 1</a>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- 4 · As plantas de 2 e 3 quartos -->
+      <section class="residencia" id="apartamento">
+        <header class="residencia__topo">
+          <h2 data-revela="y:40,dur:0.8">2 e 3 <em>quartos</em></h2>
+          <p class="selo-secao" data-revela="y:20,dur:0.6,atraso:0.1">Com suíte e varanda · 3 plantas</p>
+        </header>
+        <div class="residencia__grade">
+          <figure class="residencia__foto" data-revela="x:-40,dur:0.8,atraso:0.1">
+            <img src="/img/pavimento/living-1672.webp" srcset="/img/pavimento/living-960.webp 960w, /img/pavimento/living-1672.webp 1672w" sizes="(max-width: 860px) 100vw, 50vw" alt="Living do decorado, com painel ripado de madeira, sofá e a varanda envidraçada com vista da cidade" width="1672" height="941" loading="lazy" />
+          </figure>
+          <div class="residencia__texto" data-revela="x:40,dur:0.8,atraso:0.2">
+            <div>
+              <p class="selo-secao">As plantas</p>
+              <p>Dois quartos com suíte e varanda em dois tamanhos, de 47,31 m² e de 54,44 m², e três quartos com suíte e varanda, de 59,12 m². Sala de estar e jantar integrada à cozinha, área de serviço e varanda na sala.</p>
+            </div>
+            <hr />
+            <div>
+              <p class="selo-secao">No apartamento</p>
+              <p>Previsão para ar-condicionado no quarto de casal, paredes removíveis em drywall para ajustar a planta, ponto para grill na varanda e gás individualizado.</p>
+            </div>
+            <dl class="residencia__nums">
+              <div><dd>47 a 59 m²</dd><dt>área privativa</dt></div>
+              <div><dd>2 e 3</dd><dt>quartos, com suíte</dt></div>
+              <div><dd>Varanda</dd><dt>em todas</dt></div>
+            </dl>
+            <div class="residencia__pe">
+              <button class="botao botao--musgo" type="button" data-explorar="12">Ver as plantas</button>
+              <span><b>Sob consulta</b></span>
+            </div>
+          </div>
+        </div>
+        <ul class="residencia__ambientes">
+          <li data-revela="y:50,dur:0.8">
+            <figure><img src="/img/pavimento/q2b-960.webp" alt="Suíte do decorado de 2 quartos, com cabeceira estofada e armário com portas de vidro" width="960" height="540" loading="lazy" /></figure>
+            <p>Suíte</p>
+          </li>
+          <li data-revela="y:50,dur:0.8,atraso:0.15">
+            <figure><img src="/img/pavimento/q2a-960.webp" alt="Banheiro do decorado, com painel ripado e espelho orgânico" width="960" height="540" loading="lazy" /></figure>
+            <p>Banheiro</p>
+          </li>
+          <li data-revela="y:50,dur:0.8,atraso:0.3">
+            <figure><img src="/img/pavimento/quarto-960.webp" alt="Quarto infantil do decorado, com beliche e cabana" width="960" height="540" loading="lazy" /></figure>
+            <p>Quarto</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 5 · 1 quarto com office -->
+      <section class="residencia residencia--invertida" id="office">
+        <header class="residencia__topo">
+          <h2 data-revela="y:40,dur:0.8">1 quarto <em>com office</em></h2>
+          <p class="selo-secao" data-revela="y:20,dur:0.6,atraso:0.1">Com suíte · 42,85 m²</p>
+        </header>
+        <div class="residencia__grade">
+          <figure class="residencia__foto" data-revela="x:40,dur:0.8,atraso:0.1">
+            <img src="/img/pavimento/q1-1672.webp" srcset="/img/pavimento/q1-960.webp 960w, /img/pavimento/q1-1672.webp 1672w" sizes="(max-width: 860px) 100vw, 50vw" alt="Cozinha do decorado, com armários verdes, painel ripado e bancada de pedra" width="1672" height="941" loading="lazy" />
+          </figure>
+          <div class="residencia__texto" data-revela="x:-40,dur:0.8,atraso:0.2">
+            <div>
+              <p class="selo-secao">A planta</p>
+              <p>Um quarto com suíte e um office ao lado, separados por parede removível: dá para manter o escritório em casa ou abrir o quarto. Cozinha, serviço, estar e jantar integrados.</p>
+            </div>
+            <hr />
+            <div>
+              <p class="selo-secao">Para quem é</p>
+              <p>Para quem trabalha de casa, mora sozinho ou quer um primeiro imóvel ao lado do View Open Mall.</p>
+            </div>
+            <dl class="residencia__nums">
+              <div><dd>42,85 m²</dd><dt>área privativa</dt></div>
+              <div><dd>1</dd><dt>suíte</dt></div>
+              <div><dd>Office</dd><dt>com parede removível</dt></div>
+            </dl>
+            <div class="residencia__pe">
+              <button class="botao botao--musgo" type="button" data-explorar="12">Ver as plantas</button>
+              <span><b>Sob consulta</b></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 · Áreas comuns -->
+      <section class="lazer" id="lazer">
+        <header class="lazer__topo" data-revela="y:30,dur:0.7">
+          <h2>Para quem mora</h2>
+          <p class="selo-secao">18 itens de lazer</p>
+        </header>
+        <div class="lazer__grade">
+          <article class="vidro lazer__card" data-revela="y:50,dur:0.8">
+            <figure><img src="/img/lazer/piscina-960.webp" srcset="/img/lazer/piscina-960.webp 960w, /img/lazer/piscina-1672.webp 1672w" sizes="(max-width: 860px) 100vw, 50vw" alt="Piscina adulto com deck, espreguiçadeiras e palmeiras ao pôr do sol" width="960" height="540" loading="lazy" /></figure>
+            <div>
+              <p class="selo-secao">Área externa</p>
+              <h3>Piscina adulto e infantil</h3>
+              <p>Com deck, praça da fogueira, churrasqueiras, quadra de areia, playground e pet place no jardim entre as torres.</p>
+            </div>
+          </article>
+          <article class="vidro lazer__card" data-revela="y:50,dur:0.8,atraso:0.15">
+            <figure><img src="/img/lazer/salao-960.webp" srcset="/img/lazer/salao-960.webp 960w, /img/lazer/salao-1672.webp 1672w" sizes="(max-width: 860px) 100vw, 50vw" alt="Salão de festas com forro de madeira, mesas redondas e cadeiras estofadas" width="960" height="540" loading="lazy" /></figure>
+            <div>
+              <p class="selo-secao">Edifício garagem</p>
+              <h3>Salão de festas</h3>
+              <p>No edifício garagem, junto ao espaço gourmet, à brinquedoteca, ao salão de jogos e ao espaço beleza.</p>
+            </div>
+          </article>
+          <article class="vidro lazer__card" data-revela="y:50,dur:0.8">
+            <figure><img src="/img/lazer/gourmet-960.webp" srcset="/img/lazer/gourmet-960.webp 960w, /img/lazer/gourmet-1672.webp 1672w" sizes="(max-width: 860px) 100vw, 50vw" alt="Churrasqueira gourmet com forno de pizza, bancada e banquetas sob pergolado" width="960" height="540" loading="lazy" /></figure>
+            <div>
+              <p class="selo-secao">Área externa</p>
+              <h3>Churrasqueira gourmet</h3>
+              <p>Forno de pizza, bancada com banquetas e mesas sob o pergolado, ao lado da piscina.</p>
+            </div>
+          </article>
+          <article class="vidro lazer__card" data-revela="y:50,dur:0.8,atraso:0.15">
+            <figure><img src="/img/lazer/academia-960.webp" srcset="/img/lazer/academia-960.webp 960w, /img/lazer/academia-1672.webp 1672w" sizes="(max-width: 860px) 100vw, 50vw" alt="Academia com esteiras, elípticos e aparelhos de musculação" width="960" height="540" loading="lazy" /></figure>
+            <div>
+              <p class="selo-secao">Edifício garagem</p>
+              <h3>Academia</h3>
+              <p>No mesmo andar do coworking, do mini market, da lavanderia e do bicicletário.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 7 · Informações do empreendimento -->
+      <section class="ficha" id="ficha">
+        <h2 data-revela="y:40,dur:0.8">O empreendimento <em>em números</em></h2>
+        <ul class="ficha__numeros">
+          <li data-revela="y:20,dur:0.6"><b>3</b><span>torres</span></li>
+          <li data-revela="y:20,dur:0.6,atraso:0.08"><b>512</b><span>unidades residenciais</span></li>
+          <li data-revela="y:20,dur:0.6,atraso:0.16"><b>18.889 m²</b><span>de terreno</span></li>
+          <li data-revela="y:20,dur:0.6,atraso:0.24"><b>535</b><span>vagas residenciais</span></li>
+        </ul>
+        <dl class="ficha__lista" data-revela="y:30,dur:0.7">
+          <div><dt>Endereço</dt><dd>Rua Vereador Tancredo Guimarães, 711 · Estoril, Belo Horizonte</dd></div>
+          <div><dt>Incorporação e construção</dt><dd>EMCCAMP Residencial</dd></div>
+          <div><dt>Coordenação de vendas</dt><dd>CIA Multiplataforma Imobiliária</dd></div>
+          <div><dt>Torres</dt><dd>Bloco 1 com 24 pavimentos; Blocos 2 e 3 com 20</dd></div>
+          <div><dt>Unidades por andar</dt><dd>8</dd></div>
+          <div><dt>Área privativa</dt><dd>42,85 m² a 85,93 m²</dd></div>
+          <div><dt>Elevadores</dt><dd>3 por torre</dd></div>
+          <div><dt>Vagas de uso comum</dt><dd>10 PCD, 1 para carro elétrico, 8 de moto e 171 para bicicletas</dd></div>
+          <div><dt>Comércio</dt><dd>View Open Mall, com 17 lojas e 4 salas · Av. Barão Homem de Melo, 3.333</dd></div>
+        </dl>
+      </section>
+
+      <!-- 8 · Contato -->
+      <section class="contato" id="contato">
+        <div class="contato__texto">
+          <p class="selo-secao" data-revela="y:20,dur:0.6">Atendimento</p>
+          <h2 data-revela="y:40,dur:0.8">Fale com o <em>Fred.</em></h2>
+          <p data-revela="y:30,dur:0.7,atraso:0.1">Fred Avelar Imóveis. Tire dúvidas sobre as plantas, a disponibilidade e as condições do View Estoril pelo WhatsApp.</p>
+          <p class="contato__tel" data-revela="y:30,dur:0.7,atraso:0.15"><a href="https://wa.me/5531991579033" target="_blank" rel="noopener">(31) 99157-9033</a></p>
+        </div>
+        <form class="form" novalidate data-revela="y:40,dur:0.8,atraso:0.1">
+          <label><span>Nome</span><input name="nome" autocomplete="name" required /></label>
+          <fieldset>
+            <legend>Planta de interesse</legend>
+            <label class="form__opcao"><input type="radio" name="tipologia" value="1 quarto com office (42,85 m²)" checked /><span>1 quarto · 42,85 m²</span></label>
+            <label class="form__opcao"><input type="radio" name="tipologia" value="2 quartos (47,31 m²)" /><span>2 quartos · 47,31 m²</span></label>
+            <label class="form__opcao"><input type="radio" name="tipologia" value="2 quartos (54,44 m²)" /><span>2 quartos · 54,44 m²</span></label>
+            <label class="form__opcao"><input type="radio" name="tipologia" value="3 quartos (59,12 m²)" /><span>3 quartos · 59,12 m²</span></label>
+          </fieldset>
+          <button class="botao botao--musgo form__enviar" type="submit">Chamar no WhatsApp</button>
+          <p class="form__aviso" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="rodape">
+      <div class="rodape__topo">
+        <div class="rodape__marca">
+          <a href="#explorador" aria-label="View Estoril, início"><span class="logo-view"></span></a>
+          <p>Três torres no Estoril, em Belo Horizonte, ao lado do View Open Mall. Incorporação e construção EMCCAMP.</p>
+        </div>
+        <nav class="rodape__colunas" aria-label="Rodapé">
+          <div>
+            <p class="selo-secao">Plantas</p>
+            <a href="#apartamento">2 e 3 quartos</a>
+            <a href="#office">1 quarto com office</a>
+            <a href="#explorador">Explorar o Bloco 1</a>
+          </div>
+          <div>
+            <p class="selo-secao">Empreendimento</p>
+            <a href="#predio">A localização</a>
+            <a href="#lazer">Áreas comuns</a>
+            <a href="#ficha">Ficha técnica</a>
+          </div>
+          <div>
+            <p class="selo-secao">Contato</p>
+            <a href="#contato">Falar com o Fred</a>
+            <a href="https://wa.me/5531991579033" target="_blank" rel="noopener">(31) 99157-9033</a>
+            <a href="/">fredavelar.com.br</a>
+          </div>
+        </nav>
+      </div>
+      <div class="rodape__pe">
+        <p>View Estoril by EMCCAMP · Apresentação Fred Avelar Imóveis</p>
+        <p>Imagens meramente ilustrativas. Material provisório: por se tratar de empreendimento a ser construído, o projeto poderá sofrer alterações sem aviso prévio. As unidades e as áreas comuns serão entregues conforme as especificações do memorial de incorporação registrado. Disponibilidade e condições sujeitas a alteração.</p>
+      </div>
+      <span class="rodape__nome logo-view" aria-hidden="true"></span>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

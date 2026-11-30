@@ -1,0 +1,54 @@
+/* View Estoril: a logo do folder (branca, com transparência) pintada na cor do texto por máscara,
+   para a mesma imagem servir no vidro escuro, na nav clara e no rodapé. */
+.logo-view {
+  display: inline-block;
+  height: 26px;
+  aspect-ratio: 909 / 317;
+  background: currentColor;
+  -webkit-mask: url('/logo-view.png') center / contain no-repeat;
+  mask: url('/logo-view.png') center / contain no-repeat;
+  vertical-align: middle;
+}
+
+.nav .logo-view {
+  height: 32px;
+  color: var(--creme);
+}
+
+.nav--clara .logo-view {
+  color: var(--musgo);
+}
+
+.abertura .logo-view {
+  height: 64px;
+  color: var(--creme);
+}
+
+.rodape__marca .logo-view {
+  height: 52px;
+  color: var(--musgo);
+}
+
+.rodape__nome.logo-view {
+  display: block;
+  width: min(100%, 1160px);
+  height: auto;
+  margin-inline: auto;
+  color: var(--musgo);
+}
+
+@media (max-width: 760px) {
+  .nav .logo-view {
+    height: 26px;
+  }
+}
+
+/* as quatro áreas comuns: duas linhas de dois cards */
+.lazer__grade {
+  row-gap: clamp(16px, 2.4vw, 32px);
+}
+
+/* o contato abre o WhatsApp */
+.contato__tel a {
+  text-decoration: none;
+}
