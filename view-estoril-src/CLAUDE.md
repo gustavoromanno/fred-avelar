@@ -10,8 +10,16 @@ lazer, ficha e contato pelo WhatsApp do Fred.
   que o GitHub Pages serve em fredavelar.com.br/view-estoril/ (`vite.config.js`: `base: '/view-estoril/'`).
 - Os caminhos de imagem no JS usam `import.meta.env.BASE_URL` (por causa da subpasta).
 - Dados: `src/data/unidades.js` (24 andares, 8 unidades, preço "Sob consulta", status em `STATUS_ANDAR`, as
-  quatro plantas e as fotos do decorado em `comodos`). Sem maquete 3D (`PREDIO.maquete3d: false`): a planta é a
-  imagem fixa `public/img/pavimento/corte-*.webp`, com os pontos em `public/img/hotspots.json`.
+  quatro plantas e as fotos do decorado em `comodos`).
+- Maquete 3D (`PREDIO.maquete3d: true`): `public/modelos/pavimento-2048|4096.glb` e `pavimento.json`, montados em
+  código por `fonte/view-estoril/maquete.py` a partir das plantas do folder (`fonte/view-estoril/plantas/`): o piso é
+  a planta humanizada, as paredes saem da própria imagem (`paredes.py`, 1,5 m de corte), os móveis em volume estão em
+  `moveis.py` (pixels da planta) e as câmeras em `poses.py` (corte, frente, um mergulho por cômodo, os pontos). A luz
+  vai assada na cor dos vértices (`maquete3d.js` liga `vertexColors` quando a malha tem cor).
+  Refazer: `cd fonte/view-estoril && python3 maquete.py` (grava também `public/img/hotspots.json`). A imagem fixa da
+  planta (a reserva sem WebGL ou com movimento reduzido) é um render da mesma câmera: com o `npm run dev` rodando,
+  abrir `fonte/view-estoril/render-corte.html` (o PNG fica em `window.png`), salvar em
+  `fonte/render/pavimento/corte.png` e `npm run otimiza`. Não use `npm run prepara -- corte`: ele tira o `.glb` do site.
 - Textos: `index.html`. Marca: `public/logo-view.png` (a logo do folder, branca com transparência, pintada por
   máscara CSS em `src/styles/view.css`). Cor da marca: `--musgo` em `src/styles/tokens.css` virou o vinho da View.
 - Contato: `src/motion/contato.js` abre o WhatsApp (31) 99157-9033 com a mensagem pronta.

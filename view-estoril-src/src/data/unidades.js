@@ -13,8 +13,8 @@ export const PREDIO = {
   voo: null,
   // a régua dos números à esquerda da torre
   regua: [1, 24],
-  // sem maquete 3D (.glb): a planta é a imagem fixa do pavimento
-  maquete3d: false,
+  // a maquete 3D (public/modelos/pavimento-*.glb) sai de fonte/view-estoril/maquete.py
+  maquete3d: true,
 };
 
 /** a tipologia de cada andar (uma chave de TIPOLOGIAS): todos os andares têm o mesmo pavimento tipo */
@@ -40,7 +40,7 @@ export const TIPOLOGIAS = {
     // preço em milhões de reais (número) ou um texto
     preco: () => 'Sob consulta',
     texto:
-      'Oito apartamentos por andar, em quatro plantas: 1 quarto com office e suíte, 2 quartos com suíte e varanda (em dois tamanhos) e 3 quartos com suíte e varanda. Toque numa planta para ver o decorado.',
+      'Oito apartamentos por andar, em quatro plantas: 1 quarto com office e suíte, 2 quartos com suíte e varanda (em dois tamanhos) e 3 quartos com suíte e varanda. Arraste a maquete para girar e toque num apartamento para ver o decorado.',
     numeros: [
       ['8', 'unidades por andar'],
       ['42 a 59 m²', 'nas quatro plantas'],

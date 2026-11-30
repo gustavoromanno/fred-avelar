@@ -195,7 +195,9 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
           map.magFilter = LinearFilter;
           map.needsUpdate = true;
         }
-        m.material = new MeshBasicMaterial({ map, side: DoubleSide, toneMapped: false });
+        // a luz assada nas cores dos vértices (a maquete montada em código) multiplica a textura
+        const vertexColors = !!m.geometry.attributes.color;
+        m.material = new MeshBasicMaterial({ map, vertexColors, side: DoubleSide, toneMapped: false });
       }
     }
   }

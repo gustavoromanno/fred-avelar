@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Abre no `npm run dev` (http://localhost:5197/view-estoril/fonte/view-estoril/render-corte.html): desenha a maquete
+     na câmera do corte, em 3200×1800, e devolve o PNG em window.png (a imagem fixa da planta, para quem não tem WebGL). -->
+<meta charset="utf-8" />
+<canvas id="c" width="3200" height="1800"></canvas>
+<script type="module">
+  import { Scene, PerspectiveCamera, WebGLRenderer, MeshBasicMaterial, SRGBColorSpace, DoubleSide, Vector3, Color } from 'three';
+  import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+  const base = import.meta.env.BASE_URL + 'modelos/';
+  const poses = await fetch(base + 'pavimento.json').then((r) => r.json());
+  const gltf = await new GLTFLoader().loadAsync(base + 'pavimento-4096.glb');
+  gltf.scene.traverse((o) => {
+    if (o.isMesh) {
+      const map = o.material.map; if (map) map.colorSpace = SRGBColorSpace;
+      o.material = new MeshBasicMaterial({ map, vertexColors: !!o.geometry.attributes.color, side: DoubleSide, toneMapped: false });
+    }
+  });
+  const cena = new Scene(); cena.background = new Color('#0b1017'); cena.add(gltf.scene);
+  const W = 3200, H = 1800, p = poses.corte;
+  const r = new WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+  r.outputColorSpace = SRGBColorSpace; r.setSize(W, H, false);
+  const cam = new PerspectiveCamera();
+  cam.position.set(...p.loc); cam.up.set(0, 1, 0); cam.lookAt(new Vector3(...p.alvo)); cam.updateMatrixWorld();
+  const k = 36 / p.lente, asp = H / W, near = 1, far = 400;
+  cam.projectionMatrix.makePerspective((-0.5 + p.sx) * k * near, (0.5 + p.sx) * k * near, (0.5 * asp + p.sy) * k * near, (-0.5 * asp + p.sy) * k * near, near, far);
+  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  r.render(cena, cam);
+  window.png = r.domElement.toDataURL('image/png');
+</script>
