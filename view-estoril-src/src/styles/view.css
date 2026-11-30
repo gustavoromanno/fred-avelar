@@ -52,3 +52,103 @@
 .contato__tel a {
   text-decoration: none;
 }
+
+/* controles de zoom da maquete 3D (criados pelo maquete3d.js dentro da .planta__vista) */
+.zoom3d {
+  position: absolute;
+  left: var(--margem);
+  bottom: var(--margem);
+  z-index: 4;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  cursor: default;
+}
+
+.planta[data-modo='3d'] .zoom3d {
+  display: flex;
+}
+
+.zoom3d button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--fio-forte);
+  border-radius: 999px;
+  background: var(--vidro);
+  color: var(--creme);
+  font: 500 20px/1 var(--ff-texto);
+  cursor: pointer;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), opacity 0.3s var(--ease);
+}
+
+.zoom3d button:hover {
+  background: rgba(36, 49, 64, 0.95);
+  border-color: var(--creme);
+}
+
+.zoom3d button:focus-visible {
+  outline: 2px solid var(--luz);
+  outline-offset: 2px;
+}
+
+.zoom3d button:active {
+  transform: scale(0.96);
+}
+
+.zoom3d .zoom3d__volta {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.zoom3d.perto .zoom3d__volta {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.zoom3d__dica {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(241, 236, 227, 0.62);
+}
+
+@media (max-width: 760px) {
+  .zoom3d {
+    left: 10px;
+    bottom: 8px;
+    gap: 6px;
+  }
+
+  .zoom3d button {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 12px;
+    font-size: 18px;
+  }
+
+  .zoom3d__dica {
+    display: none;
+  }
+}
+
+.zoom3d.perto .zoom3d__dica {
+  display: none;
+}
+
+/* aproximado no computador: o card desliza para fora (a propriedade translate não briga com o transform do GSAP)
+   e volta com "Ver inteira" */
+@media (min-width: 761px) {
+  .planta__card {
+    transition: translate 0.55s var(--ease);
+  }
+
+  .planta--perto .planta__card {
+    translate: calc(100% + var(--margem) + 12px) 0 !important;
+    pointer-events: none;
+  }
+}

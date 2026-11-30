@@ -18,7 +18,10 @@ import {
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
+  Plane,
   PlaneGeometry,
+  Raycaster,
+  Vector2,
   RGBAFormat,
   Scene,
   ShaderMaterial,
@@ -32,6 +35,10 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 const QUADRO = [1600, 900];
 const SENSOR = 36;
 const ARRASTO = { az: 25, elMin: 20, elMax: 70 }; // limites do arrasto (graus)
+// zoom: 1 é a vista do corte; até ZOOM_MIN da distância (perto de um apartamento). Aproximado, o giro solta mais.
+const ZOOM_MIN = 0.28;
+const AZ_PERTO = 70;
+const EL_PERTO = 82;
 const lerp = (a, b, u) => a + (b - a) * u;
 const lerp3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
 const smooth = (a, b, v) => {
@@ -282,7 +289,11 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
   // ---------- parado: flutua; arrasto limitado com retorno suave ----------
   let laco = 0;
   let poseCorte = null;
-  const orbita = { az: 0, el: 0, azAlvo: 0, elAlvo: 0, solto: true, t0: 0, flutua: 0 };
+  const orbita = { az: 0, el: 0, azAlvo: 0, elAlvo: 0, solto: true, t0: 0, flutua: 0, zoom: 1, zoomAlvo: 1, foco: [0, 0, 0], focoAlvo: [0, 0, 0] };
+  // perto (zoom baixo) o giro e a inclinação soltam mais
+  const perto = () => Math.min(1, Math.max(0, (1 - orbita.zoomAlvo) / (1 - ZOOM_MIN)));
+  const azMax = () => lerp(ARRASTO.az, AZ_PERTO, perto());
+  const elMax = () => lerp(ARRASTO.elMax, EL_PERTO, perto());
 
   function passo(agora) {
     laco = requestAnimationFrame(passo);
@@ -293,9 +304,12 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
     const t = (agora - orbita.t0) / 1000;
     const dz = orbita.flutua * Math.sin(t * 0.55) * 0.011;
     const de = orbita.flutua * Math.sin(t * 0.41 + 1.1) * 0.007;
+    orbita.zoom += (orbita.zoomAlvo - orbita.zoom) * 0.14;
+    for (let i = 0; i < 3; i++) orbita.foco[i] += (orbita.focoAlvo[i] - orbita.foco[i]) * 0.14;
     const pc = polar(poseCorte.loc, poseCorte.alvo);
-    const el = Math.min(rad(ARRASTO.elMax), Math.max(rad(ARRASTO.elMin), pc.el + orbita.el + de));
-    pose = { ...poseCorte, loc: deOrbita(poseCorte.alvo, pc.az + orbita.az + dz, el, pc.dist) };
+    const el = Math.min(rad(elMax()), Math.max(rad(ARRASTO.elMin), pc.el + orbita.el + de));
+    const alvo = [0, 1, 2].map((i) => poseCorte.alvo[i] + orbita.foco[i]);
+    pose = { ...poseCorte, alvo, loc: deOrbita(alvo, pc.az + orbita.az + dz, el, pc.dist * orbita.zoom) };
     desenha();
   }
   const rad = (g) => (g * Math.PI) / 180;
@@ -303,7 +317,8 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
   /** liga o laço de desenho na pose do corte (entrada terminada) */
   function assenta(p) {
     poseCorte = p;
-    Object.assign(orbita, { az: 0, el: 0, azAlvo: 0, elAlvo: 0, t0: performance.now() });
+    Object.assign(orbita, { az: 0, el: 0, azAlvo: 0, elAlvo: 0, t0: performance.now(), zoom: 1, zoomAlvo: 1, foco: [0, 0, 0], focoAlvo: [0, 0, 0] });
+    marcaPerto(false);
     gsap.killTweensOf(orbita);
     gsap.to(orbita, { flutua: 1, duration: 1.2, ease: 'power1.inOut' });
     cancelAnimationFrame(laco);
@@ -318,30 +333,160 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
     poseCorte = null;
   }
 
-  // arrasto: 0,28° por pixel na horizontal e 0,2° na vertical; ao soltar, volta devagar
+  // ---------- arrasto, zoom e deslocamento ----------
+  // um dedo ou o botão esquerdo giram; dois dedos, o botão direito ou shift+arrasto deslocam; a rodinha e a pinça
+  // aproximam no ponto sob o cursor. Ao soltar, o giro volta devagar só na vista inteira (zoom 1).
+  const ray = new Raycaster();
+  const chao = new Plane(new Vector3(0, 1, 0), 0);
+  const ndc = new Vector2();
+  const hit = new Vector3();
+  /** ponto do chão (y = 0) sob a posição de tela (clientX, clientY), ou null */
+  function noChao(cx, cy) {
+    if (!pose) return null;
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    aplicaCamera(pose);
+    ray.setFromCamera(ndc, camera);
+    return ray.ray.intersectPlane(chao, hit) ? hit.clone() : null;
+  }
+  function limitaFoco() {
+    const c = atual?.poses.caixa;
+    if (!c) return;
+    const f = orbita.focoAlvo, a = poseCorte.alvo;
+    f[0] = Math.min(c.x[1] - a[0], Math.max(c.x[0] - a[0], f[0]));
+    f[2] = Math.min(c.z[1] - a[2], Math.max(c.z[0] - a[2], f[2]));
+  }
+  /** aproxima (fator < 1) ou afasta, mantendo parado o ponto do chão sob (cx, cy) */
+  function zoomEm(fator, cx, cy) {
+    if (!poseCorte) return;
+    const antes = orbita.zoomAlvo;
+    const novo = Math.min(1, Math.max(ZOOM_MIN, antes * fator));
+    if (novo === antes) return;
+    const p = cx == null ? null : noChao(cx, cy);
+    const k = novo / antes;
+    if (p) {
+      // o alvo anda em direção ao ponto na mesma proporção em que a distância encolhe
+      for (const i of [0, 2]) {
+        const alvo = poseCorte.alvo[i] + orbita.focoAlvo[i];
+        orbita.focoAlvo[i] = p.getComponent(i) + (alvo - p.getComponent(i)) * k - poseCorte.alvo[i];
+      }
+    }
+    if (novo >= 0.999) orbita.focoAlvo = [0, 0, 0];
+    orbita.zoomAlvo = novo;
+    limitaFoco();
+    marcaPerto(novo < 0.999);
+  }
+  /** desloca o alvo pelo chão, em pixels de tela */
+  function desloca(dx, dy) {
+    const pc = polar(pose.loc, pose.alvo);
+    const metros = (pc.dist * (SENSOR / pose.lente)) / (QUADRO[0] * pose.q.s); // metros por pixel no alvo
+    const az = pc.az;
+    // direita da tela e "para cima" da tela projetada no chão
+    const dir = [Math.cos(az), 0, -Math.sin(az)];
+    const frente = [-Math.sin(az), 0, -Math.cos(az)];
+    const sobe = 1 / Math.max(0.35, Math.sin(pc.el));
+    for (const i of [0, 2]) orbita.focoAlvo[i] -= (dir[i] * dx - frente[i] * dy * sobe) * metros;
+    limitaFoco();
+  }
+  function voltaInteira() {
+    orbita.zoomAlvo = 1;
+    orbita.focoAlvo = [0, 0, 0];
+    gsap.to(orbita, { azAlvo: 0, elAlvo: 0, duration: 1.2, ease: 'power2.inOut' });
+    marcaPerto(false);
+  }
+  /** aproximado: os botões mostram 'Ver inteira' e, no computador, o card sai da frente */
+  function marcaPerto(sim) {
+    controles?.classList.toggle('perto', sim);
+    controles?.closest('.planta')?.classList.toggle('planta--perto', sim);
+  }
+
   let arrasto = null;
+  const toques = new Map();
+  let pinca = null;
+  let controles = null;
   function ligaArrasto(el, podeArrastar) {
     el.addEventListener('pointerdown', (e) => {
-      if (!poseCorte || !podeArrastar(e) || e.target.closest('.ponto')) return;
-      arrasto = { x: e.clientX, y: e.clientY, az: orbita.azAlvo, el: orbita.elAlvo };
-      el.setPointerCapture?.(e.pointerId);
-      el.classList.add('arrastando');
+      if (!poseCorte || !podeArrastar(e) || e.target.closest('.zoom3d')) return;
+      // todo dedo conta para a pinça, até o que cai num ponto; sobre um ponto, um toque só não gira (é o clique)
+      const noPonto = !!e.target.closest('.ponto');
+      toques.set(e.pointerId, [e.clientX, e.clientY]);
+      if (!noPonto) el.setPointerCapture?.(e.pointerId);
       gsap.killTweensOf(orbita, 'azAlvo,elAlvo');
+      if (toques.size === 2) {
+        const [a, b] = [...toques.values()];
+        pinca = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] };
+        arrasto = null;
+        return;
+      }
+      if (noPonto) return;
+      const pan = e.button === 2 || e.shiftKey;
+      arrasto = { x: e.clientX, y: e.clientY, az: orbita.azAlvo, el: orbita.elAlvo, pan };
+      el.classList.add('arrastando');
     });
+    el.addEventListener('contextmenu', (e) => { if (poseCorte) e.preventDefault(); });
     el.addEventListener('pointermove', (e) => {
+      if (toques.has(e.pointerId)) toques.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pinca && toques.size === 2) {
+        const [a, b] = [...toques.values()];
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        zoomEm(pinca.d / d, m[0], m[1]);
+        desloca(m[0] - pinca.m[0], m[1] - pinca.m[1]);
+        pinca = { d, m };
+        return;
+      }
       if (!arrasto) return;
+      if (arrasto.pan) {
+        desloca(e.clientX - arrasto.x, e.clientY - arrasto.y);
+        arrasto.x = e.clientX;
+        arrasto.y = e.clientY;
+        return;
+      }
       const pc = polar(poseCorte.loc, poseCorte.alvo);
-      orbita.azAlvo = Math.max(-rad(ARRASTO.az), Math.min(rad(ARRASTO.az), arrasto.az - rad((e.clientX - arrasto.x) * 0.28)));
-      orbita.elAlvo = Math.max(rad(ARRASTO.elMin) - pc.el, Math.min(rad(ARRASTO.elMax) - pc.el, arrasto.el + rad((e.clientY - arrasto.y) * 0.2)));
+      const lim = rad(azMax());
+      orbita.azAlvo = Math.max(-lim, Math.min(lim, arrasto.az - rad((e.clientX - arrasto.x) * 0.28)));
+      orbita.elAlvo = Math.max(rad(ARRASTO.elMin) - pc.el, Math.min(rad(elMax()) - pc.el, arrasto.el + rad((e.clientY - arrasto.y) * 0.2)));
     });
-    const fim = () => {
-      if (!arrasto) return;
+    const fim = (e) => {
+      toques.delete(e.pointerId);
+      if (toques.size < 2) pinca = null;
+      if (!arrasto || toques.size) return;
       arrasto = null;
       el.classList.remove('arrastando');
-      gsap.to(orbita, { azAlvo: 0, elAlvo: 0, duration: 1.6, ease: 'power2.inOut', delay: 0.5 });
+      // na vista inteira o giro volta ao lugar; aproximado, fica onde a pessoa deixou
+      if (orbita.zoomAlvo >= 0.999) gsap.to(orbita, { azAlvo: 0, elAlvo: 0, duration: 1.6, ease: 'power2.inOut', delay: 0.5 });
     };
     el.addEventListener('pointerup', fim);
     el.addEventListener('pointercancel', fim);
+    el.addEventListener('wheel', (e) => {
+      if (!poseCorte || !podeArrastar(e)) return;
+      e.preventDefault();
+      const passo = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      zoomEm(Math.exp(passo * 0.0015), e.clientX, e.clientY);
+    }, { passive: false });
+    el.addEventListener('dblclick', (e) => {
+      if (!poseCorte || e.target.closest('.ponto, .zoom3d')) return;
+      if (orbita.zoomAlvo > 0.5) zoomEm(0.4 / orbita.zoomAlvo, e.clientX, e.clientY);
+      else voltaInteira();
+    });
+
+    // os botões: + / − aproximam no centro da maquete, ⟲ volta à vista inteira
+    controles = document.createElement('div');
+    controles.className = 'zoom3d';
+    controles.innerHTML = `<button type="button" data-z="mais" aria-label="Aproximar a maquete">+</button><button type="button" data-z="menos" aria-label="Afastar a maquete">−</button><button type="button" data-z="volta" class="zoom3d__volta" aria-label="Ver a maquete inteira">Ver inteira</button><p class="zoom3d__dica"><span class="so-mouse">Role para aproximar · arraste para girar · botão direito move</span><span class="so-toque">Pince para aproximar · um dedo gira · dois movem</span></p>`;
+    controles.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-z]');
+      if (!b || !poseCorte) return;
+      const centro = () => {
+        const r = canvas.getBoundingClientRect();
+        const c = pose ? projeta(new Vector3(...pose.alvo)) : [r.width / 2, r.height / 2];
+        return [r.left + c[0], r.top + c[1]];
+      };
+      if (b.dataset.z === 'mais') zoomEm(0.6, ...centro());
+      else if (b.dataset.z === 'menos') zoomEm(1 / 0.6, ...centro());
+      else voltaInteira();
+    });
+    el.append(controles);
   }
 
   // ---------- API ----------
