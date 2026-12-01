@@ -38,6 +38,12 @@ lazer, ficha e contato pelo WhatsApp do Fred.
   muda sol, céu, ambiente, exposição e acende os pendentes). A escolha fica no `localStorage`.
 - Maquete na tela: giro livre de 360°, inclinação de 12° a 86°, zoom (rodinha, pinça, +/−), deslocamento (botão
   direito, dois dedos), inércia, setas do teclado e "Ver inteira" (`maquete3d.js`, seção arrasto/zoom).
+- O empreendimento em 3D (`src/motion/empreendimento3d.js`, camada `.empr3d` no `index.html`): vista ampla das três
+  torres, do edifício garagem com o View Open Mall, do lazer e das árvores, com rótulos, luz Dia / Fim de tarde / Noite
+  (janelas e vitrines acesas) e OrbitControls. Abre pelos botões `[data-empr3d]` (fachada, celular, "A localização",
+  rodapé). O chão é a implantação do folder limpa e as medidas estão em `public/modelos/empreendimento/`, gerados por
+  `python3 fonte/view-estoril/implantacao.py` (fonte: `implantacao-folder.jpg`, página 7). Qual torre é cada bloco foi
+  suposto (Bloco 1 = a torre à direita da piscina): confirmar e trocar os nomes em `torres` no script.
 - Contato: `src/motion/contato.js` abre o WhatsApp (31) 99157-9033 com a mensagem pronta.
 
 ## Como as imagens foram feitas (do PDF do folder)
