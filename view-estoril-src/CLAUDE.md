@@ -30,6 +30,12 @@ lazer, ficha e contato pelo WhatsApp do Fred.
     `.glb` do site.
 - Textos: `index.html`. Marca: `public/logo-view.png` (a logo do folder, branca com transparência, pintada por
   máscara CSS em `src/styles/view.css`). Cor da marca: `--musgo` em `src/styles/tokens.css` virou o vinho da View.
+- Decorado na maquete: as cores e os móveis seguem os vídeos do estande (`realismo.js`, objeto `C`): sofá creme com
+  manta marrom e almofadas carvão, tapete, mesa oval (mármore preto no 2 quartos, creme no 3 quartos) com cadeiras de
+  bouclé e pendentes de globo, cozinha sálvia com quartzo bege, armários em carvalho claro, camas brancas com almofadas
+  sálvia (2 quartos) ou taupe (3 quartos). `maquete.py` grava `apto` em cada móvel para isso.
+- Luz da maquete: botões Quente / Média / Fria (`maquete3d.js` dispara o evento `maquete:luz`; `realismo.js`, `MODOS`,
+  muda sol, céu, ambiente, exposição e acende os pendentes). A escolha fica no `localStorage`.
 - Maquete na tela: giro livre de 360°, inclinação de 12° a 86°, zoom (rodinha, pinça, +/−), deslocamento (botão
   direito, dois dedos), inércia, setas do teclado e "Ver inteira" (`maquete3d.js`, seção arrasto/zoom).
 - Contato: `src/motion/contato.js` abre o WhatsApp (31) 99157-9033 com a mensagem pronta.

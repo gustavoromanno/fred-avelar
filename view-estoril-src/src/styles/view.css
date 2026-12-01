@@ -145,6 +145,13 @@
   display: none;
 }
 
+/* a dica só cabe em tela larga, ao lado dos botões */
+@media (max-width: 1500px) {
+  .zoom3d__dica {
+    display: none;
+  }
+}
+
 /* aproximado no computador: o card desliza para fora (a propriedade translate não briga com o transform do GSAP)
    e volta com "Ver inteira" */
 @media (min-width: 761px) {
@@ -155,5 +162,65 @@
   .planta--perto .planta__card {
     translate: calc(100% + var(--margem) + 12px) 0 !important;
     pointer-events: none;
+  }
+}
+
+/* luz da maquete: quente, média, fria */
+.luz3d {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+  padding: 3px;
+  border: 1px solid var(--fio-forte);
+  border-radius: 999px;
+  background: var(--vidro);
+}
+
+.luz3d__rotulo {
+  padding: 0 8px 0 10px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(241, 236, 227, 0.62);
+}
+
+.zoom3d .luz3d button {
+  min-width: 0;
+  height: 36px;
+  padding: 0 13px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.zoom3d .luz3d button[aria-pressed='true'] {
+  background: var(--creme);
+  color: var(--tinta);
+}
+
+.zoom3d .luz3d button[data-luz='quente'][aria-pressed='true'] {
+  background: #f3c98b;
+}
+
+.zoom3d .luz3d button[data-luz='fria'][aria-pressed='true'] {
+  background: #dde7f3;
+}
+
+@media (max-width: 760px) {
+  .luz3d {
+    margin-left: 0;
+  }
+
+  .luz3d__rotulo {
+    display: none;
+  }
+
+  .zoom3d .luz3d button {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 }

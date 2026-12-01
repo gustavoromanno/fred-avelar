@@ -215,7 +215,7 @@ def mobilia(pecas):
         for (tipo, u0, v0, u1, v1, lado) in MOVEIS.get(k, []):
             reg = arr[v0:v1, u0:u1].reshape(-1, 3)
             cor = np.median(reg, 0)
-            item = {'tipo': tipo, 'x': [r3(P['ox'] + u0 * P['s']), r3(P['ox'] + u1 * P['s'])],
+            item = {'apto': k, 'tipo': tipo, 'x': [r3(P['ox'] + u0 * P['s']), r3(P['ox'] + u1 * P['s'])],
                     'z': [r3(P['oz'] + v0 * P['s']), r3(P['oz'] + v1 * P['s'])], 'cor': [r3(c) for c in cor]}
             if isinstance(lado, str): item['lado'] = lado
             elif lado is not None: item['h'] = float(lado)
