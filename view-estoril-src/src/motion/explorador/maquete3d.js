@@ -165,9 +165,10 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
   let atual = null;
 
   let W = 0, H = 0;
+  let dprMax = 2;
   function medeTela() {
     const w = palco.clientWidth, h = palco.clientHeight;
-    const dpr = Math.min(devicePixelRatio || 1, movel() ? 1.5 : 2);
+    const dpr = Math.min(devicePixelRatio || 1, movel() ? 1.5 : 2, dprMax);
     if (w === W && h === H && renderer.getPixelRatio() === dpr) return;
     W = w;
     H = h;
@@ -220,7 +221,13 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
       const gltf = await loader.loadAsync(`${base}/${tipologia}-${versao()}.glb`);
       const grupo = new Group();
       grupo.add(gltf.scene);
-      preparaMateriais(gltf.scene);
+      if (poses.mobilia) {
+        // a maquete do View Estoril: piso e paredes do .glb, móveis montados aqui, com luz e materiais de verdade
+        const { deixaReal } = await import('./realismo.js');
+        await deixaReal({ renderer, cena, grupo, modelo: gltf.scene, poses, base, loader, movel: movel() });
+      } else {
+        preparaMateriais(gltf.scene);
+      }
       const { x: [x0, x1], z: [z0, z1], y: [y0] } = poses.caixa;
       const sombra = new Mesh(
         new PlaneGeometry((x1 - x0) * 1.42, (z1 - z0) * 1.5),
@@ -234,7 +241,7 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
       raiz.add(grupo);
       // sobe a textura para a GPU agora: o primeiro quadro da transição não engasga
       renderer.compile(cena, camera);
-      gltf.scene.traverse((o) => { if (o.isMesh && o.material.map) renderer.initTexture(o.material.map); });
+      grupo.traverse((o) => { if (o.isMesh && o.material?.map) renderer.initTexture(o.material.map); });
       return { grupo, poses };
     })());
   }
@@ -276,11 +283,35 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
     return [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * H, v.z];
   }
 
+  // qualidade que se adapta: se o aparelho não dá conta (quadros acima de ~45 ms), primeiro saem as sombras, depois a
+  // resolução cai para 1x. Assim a maquete segue fluida em celular fraco e as transições não arrastam.
+  const qualidade = { nivel: 0, t: 0, n: 0, soma: 0 };
+  function mede(dt) {
+    if (qualidade.nivel >= 2 || dt > 2000) return;
+    qualidade.n++;
+    qualidade.soma += dt;
+    if (qualidade.n < 12) return;
+    const media = qualidade.soma / qualidade.n;
+    qualidade.n = qualidade.soma = 0;
+    if (media < 45) return;
+    qualidade.nivel++;
+    if (qualidade.nivel === 1 && renderer.shadowMap.enabled) {
+      renderer.shadowMap.enabled = false;
+      cena.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => (m.needsUpdate = true)); });
+    } else {
+      dprMax = 1;
+      W = H = 0;
+    }
+  }
+
   function desenha() {
     if (!pose || !atual) return;
+    const t0 = performance.now();
     aplicaCamera(pose);
     renderer.render(cena, camera);
     aoDesenhar?.();
+    if (qualidade.t) mede(t0 - qualidade.t);
+    qualidade.t = t0;
   }
 
   function setPose(p) {
