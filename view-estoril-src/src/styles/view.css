@@ -103,7 +103,7 @@
   pointer-events: none;
 }
 
-.zoom3d.perto .zoom3d__volta {
+.zoom3d.mexida .zoom3d__volta {
   opacity: 1;
   pointer-events: auto;
 }
@@ -124,6 +124,11 @@
     gap: 6px;
   }
 
+  .zoom3d {
+    flex-wrap: wrap;
+    right: 10px;
+  }
+
   .zoom3d button {
     min-width: 38px;
     height: 38px;
@@ -136,7 +141,7 @@
   }
 }
 
-.zoom3d.perto .zoom3d__dica {
+.zoom3d.mexida .zoom3d__dica {
   display: none;
 }
 
