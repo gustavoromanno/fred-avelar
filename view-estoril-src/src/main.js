@@ -19,6 +19,7 @@ import { explorador as criaExplorador } from './motion/explorador/index.js';
 import { nav } from './motion/nav.js';
 import { revela } from './motion/revela.js';
 import { contato } from './motion/contato.js';
+import { empreendimento } from './motion/empreendimento3d.js';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -32,6 +33,7 @@ lenis.stop();
 const explorador = criaExplorador({ lenis, reduzido });
 nav({ lenis, explorador });
 contato();
+empreendimento({ lenis });
 
 const fontes = Promise.all([
   document.fonts.load('400 40px "Instrument Serif"', 'View'),

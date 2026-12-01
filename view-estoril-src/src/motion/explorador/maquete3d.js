@@ -535,7 +535,22 @@ export function criaMaquete({ palco, canvas, movel, base = `${import.meta.env.BA
     // os botões: + / − aproximam no centro da maquete, ⟲ volta à vista inteira
     controles = document.createElement('div');
     controles.className = 'zoom3d';
-    controles.innerHTML = `<button type="button" data-z="mais" aria-label="Aproximar a maquete">+</button><button type="button" data-z="menos" aria-label="Afastar a maquete">−</button><button type="button" data-z="esq" aria-label="Girar a maquete para a esquerda">⟲</button><button type="button" data-z="dir" aria-label="Girar a maquete para a direita">⟳</button><button type="button" data-z="volta" class="zoom3d__volta" aria-label="Ver a maquete inteira">Ver inteira</button><p class="zoom3d__dica"><span class="so-mouse">Role para aproximar · arraste para girar · botão direito move</span><span class="so-toque">Pince para aproximar · um dedo gira · dois movem</span></p>`;
+    controles.innerHTML = `<button type="button" data-z="mais" aria-label="Aproximar a maquete">+</button><button type="button" data-z="menos" aria-label="Afastar a maquete">−</button><button type="button" data-z="esq" aria-label="Girar a maquete para a esquerda">⟲</button><button type="button" data-z="dir" aria-label="Girar a maquete para a direita">⟳</button><button type="button" data-z="volta" class="zoom3d__volta" aria-label="Ver a maquete inteira">Ver inteira</button><div class="luz3d" role="group" aria-label="Luz da maquete"><span class="luz3d__rotulo">Luz</span><button type="button" data-luz="quente" aria-pressed="false">Quente</button><button type="button" data-luz="media" aria-pressed="true">Média</button><button type="button" data-luz="fria" aria-pressed="false">Fria</button></div><p class="zoom3d__dica"><span class="so-mouse">Role para aproximar · arraste para girar · botão direito move</span><span class="so-toque">Pince para aproximar · um dedo gira · dois movem</span></p>`;
+    // luz quente, média ou fria (realismo.js ouve o evento); a escolha fica guardada neste navegador
+    const poeLuz = (nome) => {
+      document.documentElement.dataset.luzMaquete = nome;
+      controles.querySelectorAll('[data-luz]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.luz === nome)));
+      document.dispatchEvent(new CustomEvent('maquete:luz', { detail: nome }));
+    };
+    try { const salva = localStorage.getItem('view-estoril:luz'); if (salva) poeLuz(salva); } catch { /* sem armazenamento */ }
+    controles.addEventListener('click', (e) => {
+      const l = e.target.closest('[data-luz]');
+      if (l) {
+        poeLuz(l.dataset.luz);
+        try { localStorage.setItem('view-estoril:luz', l.dataset.luz); } catch { /* sem armazenamento */ }
+        return;
+      }
+    });
     controles.addEventListener('click', (e) => {
       const b = e.target.closest('[data-z]');
       if (!b || !poseCorte) return;

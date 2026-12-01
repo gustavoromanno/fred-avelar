@@ -9,9 +9,9 @@
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/view-estoril/favicon.svg" type="image/svg+xml" />
     <link rel="preload" as="fetch" href="/view-estoril/img/hero/andares.json" crossorigin />
-    <script type="module" crossorigin src="/view-estoril/assets/index-CkfuUlkA.js"></script>
+    <script type="module" crossorigin src="/view-estoril/assets/index-C0dunHrj.js"></script>
     <link rel="modulepreload" crossorigin href="/view-estoril/assets/preload-helper-D0tk_1b8.js">
-    <link rel="stylesheet" crossorigin href="/view-estoril/assets/index-CNyHoLI-.css">
+    <link rel="stylesheet" crossorigin href="/view-estoril/assets/index-CtAoc2GG.css">
   </head>
   <body>
     <div class="abertura" aria-hidden="true">
@@ -61,7 +61,9 @@
             <div class="fachada__texto">
               <p class="rotulo">Lançamento · Rua Vereador Tancredo Guimarães, 711</p>
               <h1>24 andares, <em>oito apartamentos</em> em cada.</h1>
+              <button class="botao botao--vidro fachada__3d" type="button" data-empr3d>Ver o empreendimento em 3D</button>
             </div>
+            <button class="botao botao--creme fachada__3d-movel" type="button" data-empr3d>3D do empreendimento</button>
             <p class="fachada__dica"><i></i><span class="so-mouse">Passe o mouse num andar</span><span class="so-toque">Clique em um andar</span></p>
             <p class="fachada__pe">Bloco 1 · EMCCAMP <span aria-hidden="true">·</span> Role para conhecer <span aria-hidden="true">↓</span></p>
             <div class="fachada__numeros" aria-hidden="true"></div>
@@ -127,7 +129,10 @@
               <p class="selo-secao">A localização</p>
               <p>Região consolidada, com supermercados, escolas, restaurantes, academias e serviços. Loja Elétrica a 3 min, Supermercado BH a 7 min, Drogaria Araújo a 8 min, Shopping Paragem a 15 min e UNI-BH Buritis a 20 min.</p>
             </div>
-            <a class="botao botao--vidro" href="#explorador">Explorar o Bloco 1</a>
+            <div class="destaque__botoes">
+              <button class="botao botao--vidro" type="button" data-empr3d>Ver o empreendimento em 3D</button>
+              <a class="botao botao--vidro" href="#explorador">Explorar o Bloco 1</a>
+            </div>
           </figcaption>
         </figure>
       </section>
@@ -311,6 +316,7 @@
             <a href="#apartamento">2 e 3 quartos</a>
             <a href="#office">1 quarto com office</a>
             <a href="#explorador">Explorar o Bloco 1</a>
+            <a href="#predio" data-empr3d>O empreendimento em 3D</a>
           </div>
           <div>
             <p class="selo-secao">Empreendimento</p>
@@ -332,6 +338,30 @@
       </div>
       <span class="rodape__nome logo-view" aria-hidden="true"></span>
     </footer>
+
+    <!-- O empreendimento em 3D: as três torres, o edifício garagem e o View Open Mall (src/motion/empreendimento3d.js) -->
+    <div class="empr3d" hidden role="dialog" aria-modal="true" aria-label="O empreendimento em 3D">
+      <canvas class="empr3d__tela"></canvas>
+      <div class="empr3d__rotulos" aria-hidden="true"></div>
+      <header class="empr3d__topo">
+        <div class="vidro empr3d__titulo">
+          <span class="logo-view" role="img" aria-label="View Estoril"></span>
+          <span>O empreendimento em 3D</span>
+        </div>
+        <button class="botao botao--creme empr3d__fechar" type="button">Fechar <span aria-hidden="true">×</span></button>
+      </header>
+      <div class="empr3d__pe">
+        <div class="luz3d empr3d__luz" role="group" aria-label="Luz">
+          <span class="luz3d__rotulo">Luz</span>
+          <button type="button" data-luz-empr="dia" aria-pressed="false">Dia</button>
+          <button type="button" data-luz-empr="tarde" aria-pressed="true">Fim de tarde</button>
+          <button type="button" data-luz-empr="noite" aria-pressed="false">Noite</button>
+        </div>
+        <p class="empr3d__dica"><span class="so-mouse">Arraste para girar · role para aproximar · botão direito move</span><span class="so-toque">Um dedo gira · pince para aproximar · dois dedos movem</span></p>
+      </div>
+      <p class="empr3d__carga">Montando a maquete…</p>
+      <p class="empr3d__aviso">Maquete ilustrativa, montada a partir da implantação do folder.</p>
+    </div>
 
   </body>
 </html>

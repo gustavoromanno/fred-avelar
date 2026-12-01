@@ -145,6 +145,13 @@
   display: none;
 }
 
+/* a dica só cabe em tela larga, ao lado dos botões */
+@media (max-width: 1500px) {
+  .zoom3d__dica {
+    display: none;
+  }
+}
+
 /* aproximado no computador: o card desliza para fora (a propriedade translate não briga com o transform do GSAP)
    e volta com "Ver inteira" */
 @media (min-width: 761px) {
@@ -155,5 +162,324 @@
   .planta--perto .planta__card {
     translate: calc(100% + var(--margem) + 12px) 0 !important;
     pointer-events: none;
+  }
+}
+
+/* luz da maquete: quente, média, fria */
+.luz3d {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+  padding: 3px;
+  border: 1px solid var(--fio-forte);
+  border-radius: 999px;
+  background: var(--vidro);
+}
+
+.luz3d__rotulo {
+  padding: 0 8px 0 10px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(241, 236, 227, 0.62);
+}
+
+.zoom3d .luz3d button {
+  min-width: 0;
+  height: 36px;
+  padding: 0 13px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.zoom3d .luz3d button[aria-pressed='true'] {
+  background: var(--creme);
+  color: var(--tinta);
+}
+
+.zoom3d .luz3d button[data-luz='quente'][aria-pressed='true'] {
+  background: #f3c98b;
+}
+
+.zoom3d .luz3d button[data-luz='fria'][aria-pressed='true'] {
+  background: #dde7f3;
+}
+
+@media (max-width: 760px) {
+  .luz3d {
+    margin-left: 0;
+  }
+
+  .luz3d__rotulo {
+    display: none;
+  }
+
+  .zoom3d .luz3d button {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+
+/* ---------- o empreendimento em 3D ---------- */
+.fachada__3d {
+  margin-top: 22px;
+  pointer-events: auto;
+}
+
+.destaque__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.empr3d {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #0b1017;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+  color: var(--creme);
+  overflow: hidden;
+}
+
+.empr3d--aberta {
+  opacity: 1;
+}
+
+.empr3d[data-luz='dia'] {
+  background: #c9d6df;
+}
+
+.empr3d__tela {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.empr3d__tela:active {
+  cursor: grabbing;
+}
+
+.empr3d__topo {
+  position: absolute;
+  top: var(--margem);
+  left: var(--margem);
+  right: var(--margem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.empr3d__topo > * {
+  pointer-events: auto;
+}
+
+.empr3d__titulo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.empr3d__titulo .logo-view {
+  height: 26px;
+  color: var(--creme);
+}
+
+.empr3d__pe {
+  position: absolute;
+  left: var(--margem);
+  bottom: var(--margem);
+  right: var(--margem);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.empr3d__pe > * {
+  pointer-events: auto;
+}
+
+.empr3d .luz3d button {
+  min-width: 0;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--creme);
+  font: 500 13px/1 var(--ff-texto);
+  cursor: pointer;
+}
+
+.empr3d .luz3d button[aria-pressed='true'] {
+  background: var(--creme);
+  color: var(--tinta);
+}
+
+.empr3d .luz3d button[data-luz-empr='tarde'][aria-pressed='true'] {
+  background: #f3c98b;
+}
+
+.empr3d .luz3d button[data-luz-empr='noite'][aria-pressed='true'] {
+  background: #33476a;
+  color: var(--creme);
+}
+
+.empr3d .luz3d button:focus-visible {
+  outline: 2px solid var(--luz);
+  outline-offset: 2px;
+}
+
+.empr3d__dica {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(241, 236, 227, 0.75);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+
+.empr3d__aviso {
+  position: absolute;
+  right: var(--margem);
+  bottom: calc(var(--margem) + 8px);
+  font-size: 11px;
+  color: rgba(241, 236, 227, 0.7);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.empr3d__carga {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--ff-titulo);
+  font-size: 28px;
+  color: var(--creme);
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease);
+}
+
+.empr3d--pronta .empr3d__carga {
+  opacity: 0;
+}
+
+.empr3d__rotulos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.empr3d__rotulo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--vidro);
+  border: 1px solid var(--fio-forte);
+  white-space: nowrap;
+  transition: opacity 0.25s;
+  pointer-events: auto;
+}
+
+.empr3d__rotulo::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 22px;
+  background: var(--fio-forte);
+}
+
+.empr3d__rotulo b {
+  font-family: var(--ff-titulo);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.empr3d__rotulo span {
+  font-size: 11px;
+  color: rgba(241, 236, 227, 0.7);
+}
+
+.empr3d__rotulo button {
+  margin-top: 4px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--creme);
+  color: var(--tinta);
+  font: 600 11px/1 var(--ff-texto);
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .empr3d__titulo > span:last-child,
+  .empr3d__dica,
+  .empr3d__aviso {
+    display: none;
+  }
+
+  .empr3d__rotulo {
+    padding: 6px 10px;
+  }
+
+  .empr3d__rotulo b {
+    font-size: 16px;
+  }
+
+  .empr3d__rotulo span {
+    display: none;
+  }
+
+  .empr3d__pe {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empr3d {
+    transition: none;
+  }
+}
+
+.fachada__3d-movel {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .fachada__3d-movel {
+    position: absolute;
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    z-index: 5;
+    display: inline-flex;
+    height: 40px;
+    padding: 0 16px;
+    font-size: 13px;
   }
 }
