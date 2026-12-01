@@ -1,24 +1,29 @@
 <!doctype html>
 <!-- Abre no `npm run dev` (http://localhost:5197/view-estoril/fonte/view-estoril/render-corte.html): desenha a maquete
-     na câmera do corte, em 3200×1800, e devolve o PNG em window.png (a imagem fixa da planta, para quem não tem WebGL). -->
+     (com os móveis, a luz e os materiais do realismo.js) na câmera do corte, em 3200×1800, e devolve o PNG em
+     window.png (a imagem fixa da planta, para quem não tem WebGL ou usa movimento reduzido). -->
 <meta charset="utf-8" />
 <canvas id="c" width="3200" height="1800"></canvas>
 <script type="module">
-  import { Scene, PerspectiveCamera, WebGLRenderer, MeshBasicMaterial, SRGBColorSpace, DoubleSide, Vector3, Color } from 'three';
+  import { Scene, Group, PerspectiveCamera, WebGLRenderer, SRGBColorSpace, Vector3, Color } from 'three';
   import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-  const base = import.meta.env.BASE_URL + 'modelos/';
-  const poses = await fetch(base + 'pavimento.json').then((r) => r.json());
-  const gltf = await new GLTFLoader().loadAsync(base + 'pavimento-4096.glb');
-  gltf.scene.traverse((o) => {
-    if (o.isMesh) {
-      const map = o.material.map; if (map) map.colorSpace = SRGBColorSpace;
-      o.material = new MeshBasicMaterial({ map, vertexColors: !!o.geometry.attributes.color, side: DoubleSide, toneMapped: false });
-    }
-  });
-  const cena = new Scene(); cena.background = new Color('#0b1017'); cena.add(gltf.scene);
+  import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+  import { deixaReal } from '/src/motion/explorador/realismo.js';
+  const base = import.meta.env.BASE_URL + 'modelos';
+  const poses = await fetch(base + '/pavimento.json').then((r) => r.json());
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  const gltf = await loader.loadAsync(base + '/pavimento-4096.glb');
   const W = 3200, H = 1800, p = poses.corte;
   const r = new WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
-  r.outputColorSpace = SRGBColorSpace; r.setSize(W, H, false);
+  r.outputColorSpace = SRGBColorSpace;
+  r.setSize(W, H, false);
+  const cena = new Scene();
+  cena.background = new Color('#0b1017');
+  const grupo = new Group();
+  grupo.add(gltf.scene);
+  cena.add(grupo);
+  await deixaReal({ renderer: r, cena, grupo, modelo: gltf.scene, poses, base, loader, movel: false });
   const cam = new PerspectiveCamera();
   cam.position.set(...p.loc); cam.up.set(0, 1, 0); cam.lookAt(new Vector3(...p.alvo)); cam.updateMatrixWorld();
   const k = 36 / p.lente, asp = H / W, near = 1, far = 400;
