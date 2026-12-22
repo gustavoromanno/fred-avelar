@@ -1,0 +1,162 @@
+<!doctype html>
+<!-- Vídeo de montagem da maquete de uma planta, quadro a quadro (fonte/view-estoril/video/grava.cjs abre esta página
+     no `npm run dev` e grava cada quadro): o projeto impresso sobre a mesa, o piso desliza para cima dele, as paredes
+     sobem, os móveis entram um a um e a câmera sai da vista de cima para a de três quartos. Formato 9:16 (Reels). -->
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; width: 720px; height: 1280px; overflow: hidden; background: #d9c2a0; }
+  canvas { position: absolute; inset: 0; width: 720px; height: 1280px; }
+  .faixa { position: absolute; left: 0; right: 0; bottom: 0; height: 420px; opacity: 0;
+    background: linear-gradient(to top, rgba(18,14,11,.88), rgba(18,14,11,.55) 55%, rgba(18,14,11,0)); }
+  .texto { position: absolute; left: 56px; right: 56px; bottom: 70px; color: #f6f1e8; opacity: 0; font-family: Inter, sans-serif; }
+  .texto img { height: 70px; display: block; margin-bottom: 26px; }
+  .texto h1 { margin: 0; font: 400 64px/1.02 'Instrument Serif', Georgia, serif; }
+  .texto h1 em { font-style: italic; color: #f3c98b; }
+  .texto p { margin: 14px 0 0; font-size: 24px; letter-spacing: .02em; color: rgba(246,241,232,.85); }
+  .texto .fred { margin-top: 26px; font-size: 20px; letter-spacing: .14em; text-transform: uppercase; color: rgba(246,241,232,.7); }
+  .rotulo { position: absolute; left: 0; right: 0; top: 70px; text-align: center; opacity: 0; color: #3b2f26;
+    font: 500 20px/1 Inter, sans-serif; letter-spacing: .22em; text-transform: uppercase; }
+</style>
+<canvas id="c" width="720" height="1280"></canvas>
+<p class="rotulo" id="rotulo"></p>
+<div class="faixa" id="faixa"></div>
+<div class="texto" id="texto"><img src="/view-estoril/logo-view.png" alt="" /><h1 id="titulo"></h1><p id="sub"></p><p class="fred">Fred Avelar Imóveis · (31) 99157-9033</p></div>
+<script type="module">
+  import '/src/styles/fonts.css';
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+  import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+  import { deixaReal } from '/src/motion/explorador/realismo.js';
+
+  const TEXTOS = {
+    q1: ['1 quarto <em>com office</em>', 'Suíte, office e varanda · 42,85 m²'],
+    q2a: ['2 quartos <em>com suíte</em>', 'Varanda e cozinha integrada · 47,31 m²'],
+    q2b: ['2 quartos <em>com suíte</em>', 'Varanda e cozinha integrada · 54,44 m²'],
+    q3: ['3 quartos <em>com suíte</em>', 'Varanda e cozinha integrada · 59,12 m²'],
+  };
+  // a ordem em que os móveis entram: os grandes e encostados primeiro, como numa maquete de verdade
+  const ORDEM = { armario: 0, bancada: 1, pia: 2, vaso: 3, painel: 4, bloco: 5, cama: 6, sofa: 7, mesa: 8 };
+  const T = 20; // segundos
+  const ease = (x) => 1 - (1 - x) ** 3;
+  const easeBack = (x) => { const c = 1.6; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const quica = (x) => (x < 0.72 ? (x / 0.72) ** 2 : 1 - 0.09 * Math.sin(((x - 0.72) / 0.28) * Math.PI));
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const fase = (t, a, b) => clamp((t - a) / (b - a));
+
+  const apto = new URLSearchParams(location.search).get('apto') || 'q3';
+  const base = '/view-estoril/modelos';
+  const poses = await fetch(base + '/pavimento.json').then((r) => r.json());
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  const gltf = await loader.loadAsync(base + '/pavimento-4096.glb');
+
+  const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(720, 1280, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const cena = new THREE.Scene();
+  cena.background = new THREE.Color('#d9c2a0');
+  const grupo = new THREE.Group();
+  grupo.add(gltf.scene);
+  cena.add(grupo);
+  await deixaReal({ renderer, cena, grupo, modelo: gltf.scene, poses, base, loader, movel: false });
+  grupo.userData.luz('media');
+
+  // só o apartamento deste vídeo
+  const F = poses.folhas[apto];
+  const cx = F.ox + (F.W * F.s) / 2, cz = F.oz + (F.H * F.s) / 2;
+  const w = F.W * F.s, d = F.H * F.s;
+  let piso = null;
+  gltf.scene.traverse((o) => { if (o.isMesh) { const n = o.name || o.parent?.name; if (n === apto) piso = o; else o.visible = false; } });
+  const dentro = (p) => p.x > F.ox && p.x < F.ox + w && p.z > F.oz && p.z < F.oz + d;
+  const pecas = [];
+  for (const o of grupo.userData.moveis.children) {
+    const u = o.userData;
+    if (u.planta) { if (dentro(o.position)) pecas.push({ o, chave: 99 + pecas.length * 0.01 }); else o.visible = false; continue; }
+    if (u.apto !== apto) { o.visible = false; continue; }
+    pecas.push({ o, chave: (ORDEM[u.tipo] ?? 9) * 1000 + u.item });
+  }
+  pecas.forEach((p) => (p.y0 = p.o.position.y));
+  // agrupa as peças por móvel: cada móvel entra inteiro
+  const moveis = [];
+  for (const p of pecas.sort((a, b) => a.chave - b.chave)) {
+    const k = Math.floor(p.chave);
+    const ult = moveis[moveis.length - 1];
+    if (ult && ult.k === k && k < 99) ult.pecas.push(p);
+    else moveis.push({ k, pecas: [p] });
+  }
+
+  // a mesa de trabalho e o projeto impresso
+  const tl = new THREE.TextureLoader();
+  const mad = await tl.loadAsync(base + '/real/carvalho.jpg');
+  mad.wrapS = mad.wrapT = THREE.RepeatWrapping;
+  mad.repeat.set(8, 8);
+  mad.colorSpace = THREE.SRGBColorSpace;
+  const mesa = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: mad, color: 0xf6e2c4, roughness: 0.8 }));
+  mesa.rotation.x = -Math.PI / 2;
+  mesa.position.set(cx, -0.232, cz);
+  mesa.receiveShadow = true;
+  cena.add(mesa);
+  const pt = await tl.loadAsync(`/view-estoril/fonte/view-estoril/video/papel-${apto}.jpg`);
+  pt.colorSpace = THREE.SRGBColorSpace;
+  pt.anisotropy = 8;
+  const mg = Math.round(Math.max(F.W, F.H) * 0.14);
+  const papel = new THREE.Mesh(new THREE.PlaneGeometry((F.W + 2 * mg) * F.s, (F.H + 2 * mg) * F.s), new THREE.MeshStandardMaterial({ map: pt, roughness: 0.95 }));
+  papel.rotation.x = -Math.PI / 2;
+  papel.position.set(cx, -0.228, cz);
+  papel.receiveShadow = true;
+  cena.add(papel);
+
+  // câmera: de cima, com o lado comprido em pé (tela 9:16), e no fim a vista de três quartos
+  const camera = new THREE.PerspectiveCamera(30, 720 / 1280, 0.1, 300);
+  const longo = Math.max(w, d), curto = Math.min(w, d);
+  const tg = Math.tan((30 * Math.PI) / 360);
+  const dist = Math.max((longo * 1.22) / (2 * tg), (curto * 1.3) / (2 * tg * (720 / 1280)));
+  const az0 = w > d ? Math.PI / 2 : 0; // o azimute que deixa o lado comprido na vertical da tela
+  const alvo = new THREE.Vector3(cx, 0, cz);
+  function posCamera(t) {
+    const u = ease(fase(t, 12.6, 17.2));
+    const el = THREE.MathUtils.degToRad(89.6 - 42 * u);
+    const az = az0 + THREE.MathUtils.degToRad(-32 * u - 10 * fase(t, 17.2, T));
+    const r = dist * (1 - 0.06 * fase(t, 0, 12) - 0.12 * u);
+    camera.position.set(cx + Math.sin(az) * Math.cos(el) * r, Math.sin(el) * r, cz + Math.cos(az) * Math.cos(el) * r);
+    camera.lookAt(alvo.x, 0.4 * u, alvo.z);
+  }
+
+  document.getElementById('titulo').innerHTML = TEXTOS[apto][0];
+  document.getElementById('sub').textContent = TEXTOS[apto][1];
+  document.getElementById('rotulo').textContent = 'View Estoril · a planta';
+  await document.fonts.ready;
+
+  const desce = new THREE.Vector3(Math.sin(az0), 0, Math.cos(az0)); // "para baixo" na tela, na vista de cima
+  window.quadro = (t) => {
+    posCamera(t);
+    // 1) o piso entra de baixo, como uma placa fina, e assenta sobre o projeto
+    const s = ease(fase(t, 1.0, 2.6));
+    const fora = (1 - s) * longo * 1.4;
+    // 2) as paredes sobem
+    const sy = 0.04 + 0.96 * easeBack(fase(t, 2.9, 4.1));
+    piso.scale.y = sy;
+    piso.position.set(desce.x * fora, -0.22 + 0.22 * sy, desce.z * fora);
+    piso.visible = t >= 1.0;
+    // 3) os móveis, um por vez
+    const t0 = 4.3, t1 = 12.2, passo = (t1 - t0) / moveis.length;
+    moveis.forEach((m, i) => {
+      const u = fase(t, t0 + i * passo, t0 + i * passo + 0.55);
+      for (const p of m.pecas) {
+        p.o.visible = u > 0;
+        p.o.position.y = p.y0 + (1 - quica(u)) * 1.6;
+      }
+    });
+    renderer.render(cena, camera);
+    // textos
+    document.getElementById('rotulo').style.opacity = fase(t, 0.3, 1.0) - fase(t, 3.2, 3.9);
+    const f = fase(t, 16.4, 17.4);
+    document.getElementById('faixa').style.opacity = f;
+    const tx = document.getElementById('texto');
+    tx.style.opacity = fase(t, 16.8, 17.8);
+    tx.style.transform = `translateY(${(1 - ease(fase(t, 16.8, 17.8))) * 24}px)`;
+  };
+  window.T = T;
+  window.quadro(0);
+  window.pronto = true;
+</script>
