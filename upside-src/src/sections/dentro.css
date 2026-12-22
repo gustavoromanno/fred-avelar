@@ -1,0 +1,15 @@
+.dentro__grade { max-width: var(--larga); margin: 0 auto; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 16px; row-gap: clamp(48px, 7vw, 96px); align-items: start; }
+.dentro__foto figcaption { padding-top: 12px; font-size: 14px; color: var(--tinta-2); }
+.dentro__foto--larga { grid-column: 1 / span 7; }
+.dentro__foto--larga .foto { aspect-ratio: 16 / 10; }
+.dentro__foto--alta { grid-column: 9 / span 4; margin-top: clamp(40px, 8vw, 120px); }
+.dentro__foto--alta .foto { aspect-ratio: 4 / 5; }
+.dentro__foto--esq { grid-column: 1 / span 4; margin-top: 0; }
+.dentro__foto--dir { grid-column: 6 / span 7; margin-top: clamp(60px, 10vw, 150px); }
+.dentro__foto { will-change: transform; }
+@media (max-width: 760px) {
+  .dentro__grade { grid-template-columns: 1fr; row-gap: 40px; }
+  .dentro__foto--larga, .dentro__foto--alta, .dentro__foto--esq, .dentro__foto--dir { grid-column: 1; margin-top: 0; }
+  .dentro__foto--alta { width: 78%; justify-self: end; }
+  .dentro__foto--esq { justify-self: start; }
+}

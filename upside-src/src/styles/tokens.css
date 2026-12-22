@@ -1,0 +1,26 @@
+:root {
+  --pagina: #f1f0ed;
+  --pagina-2: #e6e4df;
+  --fio: #d6d3cc;
+  --tinta: #161614;
+  --tinta-2: #6b6963;
+  --noite: #121310;
+  --sobre: #f8f4ec;
+  --erro: #b4553c;
+
+  --sans: 'Urbanist Variable', system-ui, sans-serif;
+  --f-voo: clamp(36px, 3.3vw + 10px, 78px);
+  --f-h2: clamp(32px, 2vw + 16px, 52px);
+  --f-frase: clamp(30px, 2.4vw + 14px, 60px);
+  --f-sub: clamp(15px, 0.2vw + 14px, 17px);
+  --f-linha: clamp(15px, 0.45vw + 11px, 20px);
+  --f-legenda: clamp(13px, 0.2vw + 11px, 15px);
+
+  --raio: clamp(12px, 1.2vw, 18px);
+  --raio-camada: clamp(20px, 2vw, 32px);
+  --gutter: clamp(16px, 2.6vw, 36px);
+  --larga: 1180px;
+
+  --entra: cubic-bezier(0.16, 1, 0.3, 1);
+  --sai: cubic-bezier(0.55, 0, 0.75, 0.2);
+}

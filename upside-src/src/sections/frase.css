@@ -1,0 +1,1 @@
+.frase__texto { max-width: 19em; margin: 0 auto clamp(48px, 6vw, 80px); text-align: center; font-size: var(--f-frase); font-weight: 400; letter-spacing: -0.03em; line-height: 1.12; text-wrap: balance; }

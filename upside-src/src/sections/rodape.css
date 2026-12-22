@@ -1,0 +1,8 @@
+.rodape { background: var(--pagina); padding: 0 var(--gutter); overflow: hidden; position: relative; z-index: 2; }
+.rodape__linha { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: baseline; padding: 22px 0; border-top: 1px solid var(--fio); font-size: 14px; color: var(--tinta-2); }
+.rodape__linha p { margin-left: auto; }
+.rodape__linha a { position: relative; color: var(--tinta); }
+.rodape__linha a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--entra); }
+@media (hover: hover) { html:not(.is-scrolling) .rodape__linha a:hover::after { transform: scaleX(1); } }
+.rodape__marca { font-size: 31vw; font-weight: 500; letter-spacing: -0.06em; line-height: 0.74; text-align: center; height: 0.6em; margin-top: 2vw; color: var(--tinta); user-select: none; }
+@media (max-width: 760px) { .rodape__linha p { margin-left: 0; } }
