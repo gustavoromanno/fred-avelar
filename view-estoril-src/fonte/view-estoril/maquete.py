@@ -238,6 +238,7 @@ if __name__ == '__main__':
     j = poses(pecas, TW, TD, ponto, H_PAREDE, LAJE)
     j['mobilia'], j['plantas'] = mobilia(pecas)
     j['parede'] = H_PAREDE
+    j['folhas'] = {k: {'ox': round(P['ox'], 4), 'oz': round(P['oz'], 4), 's': P['s'], 'W': P['W'], 'H': P['H']} for k, P in pecas.items()}
     json.dump(j, open(os.path.join(PUB, 'pavimento.json'), 'w'), indent=1)
     from poses import pontos_2d
     json.dump(pontos_2d(j), open(os.path.join(PUB, '..', 'img', 'hotspots.json'), 'w'), indent=1)

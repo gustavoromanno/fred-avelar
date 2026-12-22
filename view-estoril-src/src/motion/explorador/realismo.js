@@ -194,7 +194,10 @@ export async function deixaReal({ renderer, cena, grupo, modelo, poses, base, lo
   const ACENTOS = [0xb4683f, 0x7f8c63, 0xc9a56b, 0x6f8190];
   let acento = 0;
 
+  let idx = -1;
   for (const it of poses.mobilia) {
+    idx++;
+    const n0 = moveis.children.length;
     const r = ret(it);
     const L = it.lado;
     switch (it.tipo) {
@@ -391,6 +394,8 @@ export async function deixaReal({ renderer, cena, grupo, modelo, poses, base, lo
         break;
       }
     }
+    // cada peça sabe de que móvel e de que apartamento é (o vídeo de montagem anima peça por peça)
+    for (let i = n0; i < moveis.children.length; i++) Object.assign(moveis.children[i].userData, { item: idx, apto: it.apto, tipo: it.tipo });
   }
 
   aplicaLuz(document.documentElement.dataset.luzMaquete || 'media');
@@ -418,7 +423,10 @@ export async function deixaReal({ renderer, cena, grupo, modelo, poses, base, lo
         if (o.material) o.material.side = DoubleSide;
       }
     });
+    pl.userData.planta = true;
     moveis.add(pl);
   }
+  grupo.userData.moveis = moveis;
+  grupo.userData.luz = aplicaLuz;
   return grupo;
 }
